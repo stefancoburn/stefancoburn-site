@@ -102,4 +102,15 @@ export const astrophotos: AstroPhoto[] = [
     alt: 'A long, curved ribbon of fine red filaments edged with faint teal, arcing from upper right to lower left across a dense field of stars.',
     capture: 'Captured over two nights, 14 and 15 November 2026',
   },
+  {
+    slug: 'heart-nebula',
+    name: 'Heart Nebula',
+    designation: 'IC 1805 · Sharpless 2-190',
+    type: 'Emission nebula',
+    constellation: 'Cassiopeia',
+    distance: 'About 7,500 light-years',
+    about: 'A cloud of glowing hydrogen nearly 200 light-years across, named for the shape its outer loop traces. The glow is powered from the inside: the tight knot of stars at the centre is Melotte 15, a cluster of young, massive stars whose radiation lights up the gas and whose winds have hollowed out the cavity around them. The bright patch at the lower right is the most intense part of the complex, catalogued separately as NGC 896, and was the first piece to be discovered, by William Herschel in 1787.',
+    alt: 'A large loop of dim red gas shaped roughly like a heart, with a brighter knot of gas and stars at its centre and a bright pinkish cloud at the lower right, against a dense field of stars.',
+    capture: 'Captured 17 November 2026',
+  },
 ];
