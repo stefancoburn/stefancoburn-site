@@ -75,3 +75,13 @@ Vercel auto-deploys on push to main. Stefan is a git novice — always give exac
 - The watermark is sized from the on-page display width (portrait 400px, landscape ~622px), so it looks the same for every photo. If the page layout changes those widths, update `DISPLAY_W` in the script and re-run it on every photo.
 - Clean originals are NOT kept in the repo (that would defeat the watermark). They live in Stefan's own folders; ask for them if a photo needs re-marking.
 - Gear and software named on the page: ZWO Seestar S50 Pro, Stacking Wizard (stacking), Astro Wizard (processing).
+
+## Process Drawing redesign (Dec 2026)
+
+- Every page uses `src/layouts/SheetLayout.astro` + `src/styles/drawing.css` (engineering-drawing look: grid paper, framed sheet, title-block footer). `BaseLayout.astro` and `global.css` are the old design, no longer used by any page; safe to delete once Stefan confirms.
+- Fonts: Barlow 400/500/400i, Barlow Condensed 700, IBM Plex Mono 400/500, Caveat 600 (handwritten orange "redline" notes), self-hosted in `src/fonts`, declared in `src/styles/fonts-drawing.css`. The Lato TTFs stay: the OG image generator reads them.
+- `SheetLayout` props: `title, description, ogImage, active, sheetTitle, cells` (extra title-block cells), `scheme` (`paper` default, `blueprint` = dark; only Astrophotography uses blueprint so far).
+- Essays are numbered as revisions (oldest = REV A) via `src/utils/revisions.ts`.
+- Astrophotography: entries in `astrophotos.ts` also take `ra` (hours) and `dec` (degrees) for the Key plan sky-map marker, and an optional `redline` handwritten note. Always fill `ra`/`dec` when adding a photo. The newest four show large; older ones move into the "Other views" carousel automatically. On-page widths changed, so check `DISPLAY_W` in the watermark script before marking new photos.
+- Phone layout matters to Stefan: check every change at 390px wide.
+- Open items: paper/blueprint toggle for any page; speed pass; OG share images still in the old look; Now page needs a full content rewrite by Stefan.

@@ -1,5 +1,5 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import SheetLayout from '../layouts/SheetLayout.astro';
 import { Picture, getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { astrophotos } from '../data/astrophotos';
@@ -7,129 +7,287 @@ import { astrophotos } from '../data/astrophotos';
 // Images live in src/images/astro/{slug}.jpg and go through the image pipeline
 // (resized, AVIF + WebP, content-hashed). Each also gets one large version to open.
 const files = import.meta.glob<{ default: ImageMetadata }>('../images/astro/*.jpg', { eager: true });
-// Shown in the order listed in astrophotos.ts: oldest at the top, newest at the bottom.
-// (To flip to newest-first, change this to [...astrophotos].reverse().)
-const ordered = [...astrophotos];
-const photos = await Promise.all(
-  ordered
+
+// astrophotos.ts lists objects in capture order (oldest first). Each keeps that
+// position as its "view number". The page shows the newest first: one lead
+// image, three recent ones, then everything older in a sideways carousel.
+function kindOf(type: string) {
+  const t = type.toLowerCase();
+  if (t.includes('galaxy')) return 'galaxy';
+  if (t.includes('supernova')) return 'remnant';
+  if (t.includes('cluster')) return 'cluster';
+  return 'nebula';
+}
+const all = await Promise.all(
+  astrophotos
+    .map((p, i) => ({ ...p, no: String(i + 1).padStart(2, '0') }))
     .filter((p) => files[`../images/astro/${p.slug}.jpg`])
     .map(async (p) => {
       const src = files[`../images/astro/${p.slug}.jpg`].default;
       const full = await getImage({ src, width: Math.min(src.width, 2880), format: 'webp', quality: 'high' });
-      return { ...p, src, full: full.src, portrait: src.height > src.width };
+      return { ...p, src, full: full.src, kind: kindOf(p.type), captured: (p.capture ?? '').replace(/^Captured\s+/i, '') };
     })
 );
+const newestFirst = [...all].reverse();
+const lead = newestFirst[0];
+const recent = newestFirst.slice(1, 4);
+const others = newestFirst.slice(4);
+
+// Sky map ("key plan"): the whole sky laid flat. Right ascension runs right to
+// left (0h at the right edge), declination bottom to top. Markers that would
+// land on top of each other are nudged apart sideways.
+const LATITUDE = 33.45; // Fayetteville, Georgia
+const horizonDec = -(90 - LATITUDE);
+const horizonTop = ((90 - horizonDec) / 180) * 100;
+const placed: { x: number; y: number }[] = [];
+const markers = all
+  .filter((p) => p.ra != null && p.dec != null)
+  .map((p) => {
+    let x = ((24 - p.ra!) / 24) * 100;
+    const y = ((90 - p.dec!) / 180) * 100;
+    while (placed.some((q) => Math.abs(q.x - x) < 3.4 && Math.abs(q.y - y) < 7)) x -= 3.4;
+    placed.push({ x, y });
+    return { ...p, x, y };
+  });
+const kinds = [
+  { id: 'galaxy', name: 'Galaxy' },
+  { id: 'nebula', name: 'Nebula' },
+  { id: 'remnant', name: 'Supernova remnant' },
+  { id: 'cluster', name: 'Star cluster' },
+].map((k) => ({ ...k, nos: all.filter((p) => p.kind === k.id).map((p) => p.no) })).filter((k) => k.nos.length);
+
+// The Milky Way: the galactic plane traced in the same projection (2400×1200).
+const mw1 = 'M624 793 L609 770 L594 747 L580 724 L567 700 L554 677 L542 653 L529 629 L517 606 L505 582 L493 558 L480 534 L468 511 L455 487 L441 464 L427 441 L412 418 L396 395 L379 373 L360 350 L340 329 L318 308 L293 288 L266 268 L235 250 L200 233 L161 218 L116 205 L67 194 L14 186 L0 185';
+const mw2 = 'M2400 185 L2357 182 L2299 181 L2241 184 L2186 190 L2134 199 L2088 211 L2046 226 L2009 242 L1977 260 L1948 278 L1922 298 L1898 319 L1877 340 L1858 362 L1840 384 L1824 407 L1809 430 L1794 453 L1780 476 L1767 500 L1754 523 L1742 547 L1729 571 L1717 594 L1705 618 L1693 642 L1680 666 L1668 689 L1655 713 L1641 736 L1627 759 L1612 782 L1596 805 L1579 827 L1560 850 L1540 871 L1518 892 L1493 912 L1466 932 L1435 950 L1400 967 L1361 982 L1316 995 L1267 1006 L1214 1014 L1157 1018 L1099 1019 L1041 1016 L986 1010 L934 1001 L888 989 L846 974 L809 958 L777 940 L748 922 L722 902 L698 881 L677 860 L658 838 L640 816 L624 793';
+const horizonY = (horizonTop / 100) * 1200;
 ---
-<BaseLayout
+<SheetLayout
   title="Astrophotography — Stefan Coburn"
   description="Deep-sky photographs taken with a Seestar S50 Pro smart telescope, with notes on what each object is and how far away it lies."
   ogImage="/og/astrophotography.png"
   active="astrophotography"
+  scheme="blueprint"
+  cells={[{ k: 'VIEWS', v: String(all.length) }, { k: 'SCALE', v: 'Not to scale' }]}
 >
-  <main class="container-wide">
-    <div class="page-title">
-      <div>
-        <div class="eyebrow">/astrophotography</div>
-        <h1>Old light,<br><em>newly caught.</em></h1>
-      </div>
+  <header class="doc-head astro-head">
+    <div class="astro-head-main">
+      <div class="label">Astrophotography &nbsp;/&nbsp; {all.length} views</div>
+      <h1 class="display sm">Old light, newly caught</h1>
+      <p class="lede">Galaxies, nebulae and star clusters photographed with a small smart telescope. For each one: what it is, where it sits, and how far its light travelled to get here.</p>
     </div>
-    <p class="page-intro">
-      Galaxies, nebulae and star clusters photographed with a small smart telescope.
-      For each one: what it is, where it sits, and how far its light travelled to get here.
-    </p>
+    <dl class="spec">
+      <div><dt>INSTRUMENT</dt><dd>ZWO Seestar S50 Pro</dd></div>
+      <div><dt>STACKING</dt><dd>Stacking Wizard</dd></div>
+      <div><dt>PROCESSING</dt><dd>Astro Wizard</dd></div>
+    </dl>
+  </header>
 
-    <div class="astro-grid">
-      {photos.map((p, i) => (
-        <article class:list={['astro-card', p.portrait ? 'is-portrait' : 'is-landscape']}>
-          <a class="astro-frame" href={p.full} target="_blank" rel="noopener" data-astro-prefetch="false" aria-label={`Open ${p.name} at full size`}>
-            <Picture
-              src={p.src}
-              widths={[480, 720, 1080, 1600]}
-              sizes={p.portrait ? '(max-width:760px) 100vw, 400px' : '(max-width:760px) 100vw, 640px'}
-              formats={['avif']}
-              fallbackFormat="webp"
-              alt={p.alt}
-              loading={i < 2 ? 'eager' : 'lazy'}
-              decoding="async"
-              quality="high"
-            />
+  {lead && (
+    <article class="lead" id={`view-${lead.no}`}>
+      <figure>
+        <a href={lead.full} target="_blank" rel="noopener" data-astro-prefetch="false" aria-label={`Open ${lead.name} at full size`}>
+          <Picture src={lead.src} widths={[480, 720, 1080, 1600]} sizes="(max-width:940px) 100vw, 760px" formats={['avif']} fallbackFormat="webp" alt={lead.alt} loading="eager" decoding="async" quality="high" />
+        </a>
+        {lead.distance && <figcaption class="dim"><span>{lead.distance}</span></figcaption>}
+      </figure>
+      <div class="lead-text">
+        <div class="view-tag"><span class:list={['chip', lead.kind]}>{lead.no}</span>View {lead.no} · Latest</div>
+        <h2 class="h2 lead-name">{lead.name}</h2>
+        <p>{lead.about}</p>
+        <dl class="facts">
+          {lead.designation && <div><dt>DESIGNATION</dt><dd>{lead.designation}</dd></div>}
+          <div><dt>TYPE</dt><dd>{lead.type}</dd></div>
+          {lead.constellation && <div><dt>CONSTELLATION</dt><dd>{lead.constellation}</dd></div>}
+          {lead.distance && <div><dt>DISTANCE</dt><dd>{lead.distance}</dd></div>}
+          {lead.captured && <div><dt>CAPTURED</dt><dd>{lead.captured}</dd></div>}
+        </dl>
+        {lead.redline && <p class="redline">{lead.redline}</p>}
+      </div>
+    </article>
+  )}
+
+  {recent.length > 0 && (
+    <div class="recent">
+      {recent.map((p) => (
+        <article id={`view-${p.no}`}>
+          <a class="frame" href={p.full} target="_blank" rel="noopener" data-astro-prefetch="false" aria-label={`Open ${p.name} at full size`}>
+            <Picture src={p.src} widths={[400, 640, 960]} sizes="(max-width:640px) 100vw, 420px" formats={['avif']} fallbackFormat="webp" alt={p.alt} loading="lazy" decoding="async" quality="high" />
           </a>
-          <div class="astro-text">
-          {p.designation && <div class="astro-desig">{p.designation}</div>}
-          <h2 class="astro-name">{p.name}</h2>
-          <dl class="astro-facts">
-            <div><dt>Type</dt><dd>{p.type}</dd></div>
-            {p.constellation && <div><dt>Constellation</dt><dd>{p.constellation}</dd></div>}
-            {p.distance && <div><dt>Distance</dt><dd>{p.distance}</dd></div>}
-          </dl>
-          <p class="astro-about">{p.about}</p>
-          {p.capture && <p class="astro-capture">{p.capture} · Seestar S50 Pro</p>}
-          </div>
+          <div class="view-tag"><span class:list={['chip', p.kind]}>{p.no}</span>View {p.no}{p.designation && ` · ${p.designation.split(' · ')[0]}`}</div>
+          <h2 class="card-name">{p.name}</h2>
+          <p>{p.about}</p>
+          <p class="mono-facts">{p.type} · {p.constellation}<br>{p.distance}<br>{p.captured}</p>
+          {p.redline && <p class="redline sm">{p.redline}</p>}
         </article>
       ))}
     </div>
+  )}
 
-    <section class="astro-how">
-      <h2>How these are made</h2>
-      <div class="astro-how-body">
-        <p>
-          Every image here was shot with a <strong>ZWO Seestar S50 Pro</strong>, a self-contained smart
-          telescope about the size of a loaf of bread. It is a 50&nbsp;mm apochromatic refractor with a
-          260&nbsp;mm focal length (f/5.2) feeding a 4K sensor, on a motorised mount that finds and
-          tracks its own targets.
-        </p>
-        <p>
-          Deep-sky objects are far too faint for a single exposure. The telescope takes a long run of
-          short ones instead. I stack those frames in
-          <strong>Stacking Wizard</strong>, which aligns them star for star and averages them, so the
-          random noise cancels while the faint signal builds up.
-        </p>
-        <p>
-          The stacked result goes into <strong>Astro Wizard</strong> for processing: removing the glow
-          of light pollution, stretching the faint detail into view, balancing colour and taming the
-          remaining noise.
-        </p>
+  <section class="block keyplan" aria-labelledby="kp-h">
+    <div class="head-row">
+      <h2 class="h2" id="kp-h">Key plan</h2>
+      <span class="kp-intro">Where the telescope has pointed so far. The whole sky, laid flat; the pale band is the Milky Way. The dark strip along the bottom never rises over Fayetteville, Georgia.</span>
+      <span class="redline sm">{all.length} down, the rest of the sky to go</span>
+    </div>
+    <p class="label kp-hint" aria-hidden="true">Scroll the map sideways →</p>
+    <div class="scroll-x">
+      <div class="sky">
+        <svg aria-hidden="true" viewBox="0 0 2400 1200" preserveAspectRatio="none">
+          <g stroke="#1d4266" stroke-width="2" fill="none">
+            <path d="M200 0V1200M400 0V1200M600 0V1200M800 0V1200M1000 0V1200M1200 0V1200M1400 0V1200M1600 0V1200M1800 0V1200M2000 0V1200M2200 0V1200" />
+            <path d="M0 200H2400M0 400H2400M0 800H2400M0 1000H2400" />
+          </g>
+          <path d="M0 600H2400" stroke="#dbe7f0" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="14 10" fill="none" />
+          <g fill="none" stroke="#dbe7f0" stroke-linecap="round" stroke-linejoin="round">
+            <g stroke-opacity="0.09" stroke-width="170"><path d={mw1} /><path d={mw2} /></g>
+            <g stroke-opacity="0.13" stroke-width="80"><path d={mw1} /><path d={mw2} /></g>
+          </g>
+          <ellipse cx="624" cy="793" rx="150" ry="110" fill="#dbe7f0" fill-opacity="0.12" />
+          <rect x="0" y={horizonY} width="2400" height={1200 - horizonY} fill="#020a12" fill-opacity="0.72" />
+          <path d={`M0 ${horizonY}H2400`} stroke="#ff9d5c" stroke-width="3" stroke-dasharray="22 12" fill="none" />
+        </svg>
+        <span class="ax" style="left:6px;top:16.67%">+60°</span>
+        <span class="ax" style="left:6px;top:33.33%">+30°</span>
+        <span class="ax" style="left:6px;top:50%;transform:translateY(-110%)">0° · CELESTIAL EQUATOR</span>
+        <span class="ax" style="left:6px;top:66.67%">−30°</span>
+        <span class="ax hz" style={`left:6px;top:${horizonTop}%;transform:translateY(-120%)`}>{horizonDec.toFixed(1).replace('-', '−')}° · HORIZON LIMIT AT {LATITUDE.toFixed(1)}° N</span>
+        <span class="hand" style={`left:70%;top:${horizonTop}%`}>never clears my horizon ↓</span>
+        <span class="ax b" style="left:25%">18h</span>
+        <span class="ax b" style="left:50%">12h · RIGHT ASCENSION</span>
+        <span class="ax b" style="left:75%">6h</span>
+        <span class="ax b" style="left:auto;right:6px;transform:none">0h</span>
+        <span class="ax" style="left:26%;top:73%;transform:translateX(-50%)">GALACTIC CENTRE</span>
+        <span class="ax" style="left:66%;top:57%">MILKY WAY</span>
+        {markers.map((m) => (
+          <a class="mk" href={`#view-${m.no}`} aria-label={`View ${m.no}, ${m.name}`} title={m.name} style={`left:${m.x.toFixed(2)}%;top:${m.y.toFixed(2)}%`}>
+            <span class:list={['chip', m.kind]}>{m.no}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+    <div class="legend">
+      {kinds.map((k) => (
+        <span><span class:list={['sw', k.id]} aria-hidden="true"></span>{k.name} · {k.nos.join(' ')}</span>
+      ))}
+      <span><span class="sw-line" aria-hidden="true"></span>Horizon limit · Fayetteville, GA</span>
+    </div>
+  </section>
+
+  {others.length > 0 && (
+    <section class="block others" aria-labelledby="ov-h">
+      <div class="head-row">
+        <h2 class="h2" id="ov-h">Other views</h2>
+        <span class="label">{others.length} more · scroll →</span>
+        <span class="redline sm">room for more</span>
+      </div>
+      <div class="strip">
+        {others.map((p) => (
+          <article id={`view-${p.no}`}>
+            <a class="frame" href={p.full} target="_blank" rel="noopener" data-astro-prefetch="false" aria-label={`Open ${p.name} at full size`}>
+              <Picture src={p.src} widths={[300, 600]} sizes="280px" formats={['avif']} fallbackFormat="webp" alt={p.alt} loading="lazy" decoding="async" quality="high" />
+            </a>
+            <div class="view-tag"><span class:list={['chip', p.kind]}>{p.no}</span><h3 class="strip-name">{p.name}</h3></div>
+            <p class="mono-facts">{p.designation}<br>{p.type}<br>{p.distance}<br>{p.captured}</p>
+            <details>
+              <summary>About this object</summary>
+              <p>{p.about}</p>
+            </details>
+          </article>
+        ))}
       </div>
     </section>
-  </main>
-</BaseLayout>
+  )}
+
+  <section class="block how" aria-labelledby="how-h">
+    <h2 class="h2" id="how-h">How these are made</h2>
+    <div class="prose">
+      <p>
+        Every image here was shot with a <strong>ZWO Seestar S50 Pro</strong>, a self-contained smart
+        telescope about the size of a loaf of bread. It is a 50&nbsp;mm apochromatic refractor with a
+        260&nbsp;mm focal length (f/5.2) feeding a 4K sensor, on a motorised mount that finds and
+        tracks its own targets.
+      </p>
+      <p>
+        Deep-sky objects are far too faint for a single exposure. The telescope takes a long run of
+        short ones instead. I stack those frames in
+        <strong>Stacking Wizard</strong>, which aligns them star for star and averages them, so the
+        random noise cancels while the faint signal builds up.
+      </p>
+      <p>
+        The stacked result goes into <strong>Astro Wizard</strong> for processing: removing the glow
+        of light pollution, stretching the faint detail into view, balancing colour and taming the
+        remaining noise.
+      </p>
+    </div>
+  </section>
+</SheetLayout>
 
 <style>
-  .astro-grid { margin-top: 56px; border-top: 1px solid var(--rule); }
-  .astro-card {
-    display: grid; gap: 48px; align-items: center;
-    padding: 56px 0; border-bottom: 1px solid var(--rule);
+  .astro-head { flex-direction: row; flex-wrap: wrap; align-items: flex-end; gap: 24px 56px; }
+  .astro-head-main { flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+  .spec { flex: 1 1 300px; max-width: 440px; font: 400 12px/1.4 var(--mono); letter-spacing: .06em; border-top: 1px solid var(--ink); }
+  .spec > div { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--ink); }
+  .spec dt { flex: 0 0 104px; }
+
+  .chip { width: 24px; height: 24px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; background: var(--c); color: #0c2740; border: 1px solid var(--ink); font: 500 11px var(--mono); letter-spacing: 0; }
+  .galaxy { --c: #ffd166; } .nebula { --c: #ff7a6b; } .remnant { --c: #9be28f; } .cluster { --c: #7fd1ff; }
+  .view-tag { display: flex; align-items: center; gap: 10px; font: 400 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  .mono-facts { font: 400 12px/1.7 var(--mono); text-transform: uppercase; letter-spacing: .04em; }
+  .redline.sm { font-size: 26px; }
+  .frame { display: block; border: 1px solid var(--ink); background: #020a12; }
+  .frame :global(img), .lead figure :global(img) { width: 100%; display: block; object-fit: cover; }
+
+  .lead { display: flex; flex-wrap: wrap; border-bottom: 2px solid var(--ink); scroll-margin-top: 16px; }
+  .lead figure { flex: 1.5 1 480px; min-width: 0; padding: clamp(16px, 3vw, 40px); display: flex; flex-direction: column; gap: 12px; }
+  .lead figure a { display: block; border: 1px solid var(--ink); background: #020a12; }
+  .lead figure :global(img) { height: auto; }
+  .lead-text { flex: 1 1 340px; min-width: 0; border-left: 2px solid var(--ink); padding: clamp(20px, 3vw, 40px); display: flex; flex-direction: column; gap: 16px; }
+  .lead-name { font-size: clamp(44px, 5.4vw, 80px); line-height: .9; }
+  .facts { font: 400 13px/1.4 var(--mono); border-top: 1px solid var(--ink); }
+  .facts > div { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--ink); }
+  .facts dt { flex: 0 0 116px; font-size: 11px; letter-spacing: .1em; padding-top: 2px; }
+
+  .recent { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); border-bottom: 2px solid var(--ink); }
+  .recent article { padding: clamp(16px, 3vw, 40px); display: flex; flex-direction: column; gap: 12px; border-right: 1px solid var(--ink); scroll-margin-top: 16px; min-width: 0; }
+  .recent article:last-child { border-right: 0; }
+  .recent .frame :global(img) { aspect-ratio: 4 / 5; height: auto; object-fit: contain; }
+  .card-name { font-family: var(--display); font-weight: 700; font-size: 40px; line-height: .95; text-transform: uppercase; }
+
+  .kp-intro { flex: 1 1 320px; max-width: 680px; }
+  .kp-hint { display: none; margin-bottom: 10px; }
+  .sky { position: relative; min-width: 720px; aspect-ratio: 2 / 1; border: 1px solid var(--ink); background: #081d31; overflow: hidden; }
+  .sky svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .ax { position: absolute; transform: translateY(-50%); font: 400 11px var(--mono); color: #a9bdcc; white-space: nowrap; }
+  .ax.b { top: auto; bottom: 6px; transform: translateX(-50%); }
+  .ax.hz { color: var(--accent); letter-spacing: .06em; }
+  .hand { position: absolute; transform: translateY(20%) rotate(-2deg); font: 600 24px/1 var(--hand); color: var(--accent); white-space: nowrap; }
+  .mk { position: absolute; transform: translate(-50%, -50%); width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+  .mk:hover .chip, .mk:focus-visible .chip { outline: 2px solid #fff; outline-offset: 2px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 18px; font: 400 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+  .legend > span { display: flex; align-items: center; gap: 8px; }
+  .sw { width: 14px; height: 14px; background: var(--c); border: 1px solid var(--ink); }
+  .sw-line { width: 22px; border-top: 2px dashed var(--accent); }
+
+  .strip { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 14px; margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); scroll-padding-inline: var(--pad); }
+  .strip article { flex: 0 0 280px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 16px; }
+  .strip .frame :global(img) { aspect-ratio: 1 / 1; height: auto; object-fit: contain; }
+  .strip-name { font-family: var(--display); font-weight: 700; font-size: 26px; line-height: 1; text-transform: uppercase; color: var(--ink); letter-spacing: 0; }
+  .strip details { border-top: 1px solid var(--ink); }
+  .strip summary { cursor: pointer; padding: 12px 0; font: 500 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+  .strip details p { font-size: 15.5px; line-height: 1.55; padding-bottom: 6px; }
+  :global(:target) > .frame, .lead:target figure a { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+  .how .prose { margin-top: 20px; font-size: 18.5px; }
+
+  @media (max-width: 940px) {
+    .lead-text { border-left: 0; border-top: 2px solid var(--ink); }
   }
-  .astro-card.is-portrait  { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); }
-  .astro-card.is-landscape { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
-  @media (max-width: 760px) {
-    .astro-card.is-portrait, .astro-card.is-landscape { grid-template-columns: 1fr; gap: 8px; padding: 40px 0; }
+  @media (max-width: 640px) {
+    .recent article { border-right: 0; border-bottom: 1px solid var(--ink); }
+    .recent article:last-child { border-bottom: 0; }
+    .card-name { font-size: 36px; }
+    .kp-hint { display: block; }
+    .strip article { flex-basis: 76%; }
+    .hand { font-size: 20px; }
   }
-
-  .astro-frame {
-    display: block; background: #07090d; border-radius: 2px; overflow: hidden;
-    box-shadow: 0 2px 6px rgba(0,0,0,.18), 0 18px 34px -18px rgba(0,0,0,.5);
-    transition: transform .25s ease, box-shadow .25s ease;
-  }
-  .astro-frame :global(img) { width: 100%; height: auto; display: block; }
-  .astro-frame:hover { transform: translateY(-4px); box-shadow: 0 4px 10px rgba(0,0,0,.22), 0 26px 40px -18px rgba(0,0,0,.55); }
-  @media (hover: none) { .astro-frame { transition: none; } }
-
-  .astro-desig { font-family: var(--mono); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent-deep); margin-top: 20px; }
-  .astro-card .astro-text > :first-child { margin-top: 0; }
-  @media (max-width: 760px) { .astro-card .astro-text > :first-child { margin-top: 20px; } }
-  .astro-name { font-family: var(--display); font-weight: 500; font-size: 32px; line-height: 1.2; letter-spacing: -.01em; margin-top: 6px; }
-
-  .astro-facts { display: grid; gap: 10px; margin-top: 14px; padding: 12px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
-  .astro-facts dt { font-family: var(--ui); font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-  .astro-facts dd { font-family: var(--display); font-size: 16px; color: var(--ink); margin-top: 2px; }
-
-  .astro-about { font-family: var(--display); font-size: 16.5px; line-height: 1.6; color: var(--ink-soft); margin-top: 14px; max-width: 540px; }
-  .astro-capture { font-family: var(--ui); font-size: 12px; color: var(--muted); margin-top: 10px; }
-
-  .astro-how { margin-top: 88px; padding-top: 28px; border-top: 2px solid var(--ink); }
-  .astro-how h2 { font-family: var(--display); font-weight: 500; font-size: 13px; letter-spacing: .24em; text-transform: uppercase; }
-  .astro-how-body { max-width: 680px; margin-top: 20px; }
-  .astro-how-body p { font-family: var(--display); font-size: 18px; line-height: 1.65; color: var(--ink-soft); margin-bottom: 20px; }
-  .astro-how-body strong { font-weight: 600; color: var(--ink); }
 </style>

@@ -1,26 +1,23 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import SheetLayout from '../layouts/SheetLayout.astro';
 import { quotes } from '../data/quotes';
-
 ---
-<BaseLayout title="Quotes — Stefan Coburn" ogImage="/og/quotes.png" active="quotes">
-  <main class="container">
-    <div class="page-title">
-      <div>
-        <div class="eyebrow">Words that stuck</div>
-        <h1>Quotes<em>.</em></h1>
-      </div>
-    </div>
-    <p class="page-intro">A commonplace book. The sentences I keep returning to — on courage, attention, and what a good life looks like.</p>
-
-    <section class="quote-stack quote-article">
-      {quotes.map(q => (
-        <div class="q">
-          <span class="q-mark">&ldquo;</span>
-          <p class={q.small ? 'q-text small' : 'q-text'}>{q.text}</p>
-          <div class="q-attr">{q.author}</div>
-        </div>
+<SheetLayout title="Quotes — Stefan Coburn" ogImage="/og/quotes.png" active="quotes"
+  sheetTitle="General notes" cells={[{ k: 'NOTES', v: String(quotes.length) }]}>
+  <header class="doc-head">
+    <div class="label">Words that stuck &nbsp;/&nbsp; General notes</div>
+    <h1 class="display sm">Quotes</h1>
+    <p class="lede">A commonplace book. The sentences I keep returning to — on courage, attention, and what a good life looks like.</p>
+  </header>
+  <section class="block solid" aria-label="Quotes">
+    <ol class="quote-list">
+      {quotes.map((q, i) => (
+        <li class={q.small ? 'small' : undefined}>
+          <span class="label accent">Note {String(i + 1).padStart(2, '0')}</span>
+          <blockquote>“{q.text}”</blockquote>
+          <cite>— {q.author}</cite>
+        </li>
       ))}
-    </section>
-  </main>
-</BaseLayout>
+    </ol>
+  </section>
+</SheetLayout>

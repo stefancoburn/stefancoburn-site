@@ -1,5 +1,5 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import SheetLayout from '../layouts/SheetLayout.astro';
 import { getCollection } from 'astro:content';
 import Cover from '../components/Cover.astro';
 import books from '../data/books.json';
@@ -35,15 +35,15 @@ function stars(r: number | null): string {
   return '★'.repeat(full) + extra;
 }
 ---
-<BaseLayout title="Bookshelf — Stefan Coburn" description="Every book I've read — rated, tagged, and tiered." ogImage="/og/book-notes.png" active="bookshelf">
-  <main class="container-wide">
-    <div class="page-title">
-      <div>
-        <div class="eyebrow">The library</div>
-        <h1>Bookshelf<em>.</em></h1>
-      </div>
-    </div>
-    <p class="page-intro">Every book I've read — <em>{books.length} titles,</em> grouped by how much they shaped me. Where I've written something, you'll see a <span class="badge-inline">Notes</span> kicker on the cover.</p>
+<SheetLayout title="Bookshelf — Stefan Coburn" description="Every book I've read — rated, tagged, and tiered." ogImage="/og/book-notes.png" active="bookshelf"
+  sheetTitle="Personal library" cells={[{ k: 'BOOKS', v: String(books.length) }]}>
+  <div class="shelf">
+    <header class="doc-head">
+      <div class="label">Bookshelf</div>
+      <h1 class="display sm">Personal library</h1>
+      <p class="lede">Every book I've read — {books.length} titles, grouped by how much they shaped me. Where I've written something, you'll see a <span class="notes-inline">Notes</span> tag on the cover.</p>
+      <p class="redline">{books.length} and counting</p>
+    </header>
 
     <div class="shelf-controls" id="controls">
       <div class="control-row">
@@ -145,14 +145,14 @@ function stars(r: number | null): string {
               <div class="book-info">
                 <div class="t">{b.title}</div>
                 <div class="a">{b.author}</div>
-                <div class="r" style="color:var(--faint)">unrated</div>
+                <div class="r">unrated</div>
               </div>
             </a>
           ))}
         </div>
       </section>
     )}
-  </main>
+  </div>
 
   <script>
     // Bookshelf controls: text search + genre filter + sort, all reflected in the
@@ -237,4 +237,4 @@ function stars(r: number | null): string {
     if (state.q || state.genre !== 'all' || state.sort !== 'tier') apply();
   </script>
 
-</BaseLayout>
+</SheetLayout>

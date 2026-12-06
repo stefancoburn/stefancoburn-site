@@ -1,43 +1,60 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import SheetLayout from '../../layouts/SheetLayout.astro';
 import { getCollection, render } from 'astro:content';
 import Subscribe from '../../components/Subscribe.astro';
+import { withRevisions, shortDate } from '../../utils/revisions';
 
 export async function getStaticPaths() {
-  const essays = (await getCollection('essays')).sort(
-    (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
-  );
-  // Newest first, so "newer" is the previous index and "older" is the next.
-  return essays.map((essay, i) => ({
+  // Newest first, each with its revision letter (oldest essay = REV A).
+  const revisions = withRevisions(await getCollection('essays'));
+  return revisions.map(({ essay, rev }, i) => ({
     params: { id: essay.id },
-    props: { essay, newer: essays[i - 1] ?? null, older: essays[i + 1] ?? null },
+    props: { essay, rev, newer: revisions[i - 1] ?? null, older: revisions[i + 1] ?? null },
   }));
 }
 
-const { essay, newer, older } = Astro.props;
+const { essay, rev, newer, older } = Astro.props;
 const { Content } = await render(essay);
-const dateStr = new Date(essay.data.date).toLocaleDateString('en-US', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
+const dateStr = new Date(essay.data.date).toLocaleDateString('en-GB', {
+  day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
 });
-const body = essay.body || '';
-const words = body.split(/\s+/).length;
+const words = (essay.body || '').split(/\s+/).filter(Boolean).length;
 const readingTime = Math.max(1, Math.ceil(words / 250));
 ---
+<SheetLayout title={`${essay.data.title} - Stefan Coburn`} description={essay.data.description} ogImage={`/og/essays/${essay.id}.png`} active="essays"
+  sheetTitle={essay.data.title} cells={[{ k: 'REV', v: `${rev} · ${dateStr}`, accent: true }]}>
+  <article>
+    <header class="doc-head">
+      <div class="label">Essays &nbsp;/&nbsp; Revision {rev}</div>
+      <h1 class="display sm">{essay.data.title}</h1>
+      {essay.data.description && <p class="lede">{essay.data.description}</p>}
+      <div class="dim"><span>{dateStr} · {words.toLocaleString('en-US')} words · {readingTime} min</span></div>
+    </header>
 
-<BaseLayout title={`${essay.data.title} - Stefan Coburn`} description={essay.data.description} ogImage={`/og/essays/${essay.id}.png`} active="essays">
-  <main class="container">
-    <article class="prose">
-      <h1>{essay.data.title}</h1>
-      <p class="meta">{dateStr} &middot; {readingTime} min read</p>
-      <Content />
-      <Subscribe kind="essay" />
-      <nav class="post-nav" aria-label="More essays">
-        {older ? <a class="post-nav-link prev" href={`/essays/${older.id}`}><span class="k">&larr; Older</span><span class="t">{older.data.title}</span></a> : <span></span>}
-        {newer ? <a class="post-nav-link next" href={`/essays/${newer.id}`}><span class="k">Newer &rarr;</span><span class="t">{newer.data.title}</span></a> : <span></span>}
-      </nav>
-      <p class="back-link"><a href="/essays">&larr; All Essays</a></p>
-    </article>
-  </main>
-</BaseLayout>
+    <div class="doc">
+      <div class="doc-body">
+        <div class="prose">
+          <Content />
+        </div>
+      </div>
+      <aside class="doc-side">
+        <section class="box">
+          <h2>Sheet data</h2>
+          <dl>
+            <div><dt>REVISION</dt><dd class="accent">{rev}</dd></div>
+            <div><dt>ISSUED</dt><dd>{dateStr}</dd></div>
+            <div><dt>LENGTH</dt><dd>{words.toLocaleString('en-US')} words</dd></div>
+            <div><dt>READING TIME</dt><dd>{readingTime} min</dd></div>
+          </dl>
+        </section>
+        <Subscribe kind="essay" />
+        <p><a class="more" href="/essays">← All essays</a></p>
+      </aside>
+    </div>
+  </article>
+
+  <nav class="post-nav" aria-label="Adjacent revisions">
+    {older ? <a href={`/essays/${older.essay.id}`}><span class="label">← Rev {older.rev} · {shortDate(older.essay.data.date)}</span><span class="t">{older.essay.data.title}</span></a> : <span></span>}
+    {newer ? <a href={`/essays/${newer.essay.id}`}><span class="label">Rev {newer.rev} · {shortDate(newer.essay.data.date)} →</span><span class="t">{newer.essay.data.title}</span></a> : <span></span>}
+  </nav>
+</SheetLayout>

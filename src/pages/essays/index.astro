@@ -1,38 +1,31 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import SheetLayout from '../../layouts/SheetLayout.astro';
 import { getCollection } from 'astro:content';
+import { withRevisions, shortDate } from '../../utils/revisions';
 
-const essays = (await getCollection('essays')).sort(
-  (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
-);
+// Newest first, each with its revision letter (oldest essay = REV A).
+const revisions = withRevisions(await getCollection('essays'));
 ---
-<BaseLayout title="Essays — Stefan Coburn" ogImage="/og/essays.png" active="essays">
-  <main class="container">
-    <div class="page-title">
-      <div>
-        <div class="eyebrow">Long-form</div>
-        <h1>Essays<em>.</em></h1>
-      </div>
-    </div>
-    <p class="page-intro">Thoughts on technology, society, and the good life.</p>
-
-    {essays.length > 0 ? (
-      <div class="essay-timeline">
-        {essays.map((essay) => (
-          <a href={`/essays/${essay.id}`} class={`essay-entry ${essay.data.prominence}`}>
-            <span class="marker" aria-hidden="true"></span>
-            <div class="entry-card">
-              <div class="entry-head">
-                <span class="title">{essay.data.title}</span>
-                <span class="d">{new Date(essay.data.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
-              </div>
-              {essay.data.description && <div class="desc">{essay.data.description}</div>}
-            </div>
+<SheetLayout title="Essays — Stefan Coburn" ogImage="/og/essays.png" active="essays"
+  cells={revisions[0] ? [{ k: 'LATEST REV', v: revisions[0].rev, accent: true }] : []}>
+  <header class="doc-head">
+    <div class="label">Long-form &nbsp;/&nbsp; Revision history</div>
+    <h1 class="display sm">Essays</h1>
+    <p class="lede">Thoughts on technology, society, and the good life.</p>
+  </header>
+  <section class="block solid" aria-label="All essays">
+    {revisions.length > 0 ? (
+      <div class="rows idx">
+        {revisions.map(({ essay, rev }) => (
+          <a href={`/essays/${essay.id}`} class={essay.data.prominence}>
+            <span class="rev">{rev}</span>
+            <span class="d">{shortDate(essay.data.date)}</span>
+            <span><span class="t">{essay.data.title}</span>{essay.data.description && <span class="s">{essay.data.description}</span>}</span>
           </a>
         ))}
       </div>
     ) : (
-      <p style="color:var(--muted);font-style:italic;font-family:var(--display);font-size:18px;margin-top:40px">Coming soon.</p>
+      <p class="lede">Coming soon.</p>
     )}
-  </main>
-</BaseLayout>
+  </section>
+</SheetLayout>

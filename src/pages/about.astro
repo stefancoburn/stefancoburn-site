@@ -1,5 +1,5 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import SheetLayout from '../layouts/SheetLayout.astro';
 
 const timeline = [
   { year: "1988", title: "Born to Lisa and Kevin Coburn", text: "The greatest privilege is being born to loving parents who are committed to each other. My father graduated from BYU and entered the Air Force becoming a C-130 pilot. My mother put her considerable talents into managing the home, raising six children, and serving in different capacities within the community." },
@@ -12,28 +12,27 @@ const timeline = [
   { year: "2018", title: "Married the love of my life", text: "All decisions pale in importance to the decision to marry my amazing wife, Alyssa. We may have met via a dating app. We may have dated long-distance. But despite challenges of circumstance, I was able to use my powers of charisma and persuasion to convince her that doing life together was a worthwhile prospect. She is my rock. She keeps me grounded. Marrying her is my all-time greatest feat." },
   { year: "2019", title: "Adranos", text: "I was fortunate to meet Chris Stoker and Brielle Terry, the two co-founders of Adranos, a company developing novel solid rocket motor propellant and manufacturing capabilities. This was before \"defense tech\" was cool, before the war in Ukraine broke out, before the conflict in Gaza. We were able to build a greenfield manufacturing site in Indiana and establish operations in a 500-acre complex in southern Mississippi. The company delivered much needed innovation and capability to an ossified, risk-averse, and fragile industrial base. In 2023, the company was acquired by Anduril Industries." },
   { year: "2024", title: "Stay-at-home dad, firefighter, teacher", text: "In early 2024, I left Anduril. I had sacrificed much time and energy in company building, and it was time to invest in family and community. My wife Alyssa enrolled at Purdue in an accelerated nursing degree program. Stay-at-home dad became my new day job. I had been volunteering with the local fire department. I became EMT and firefighter certified in the state of Indiana. Purdue afforded me the opportunity to teach a \"High Tech Entrepreneurship\" course to engineering undergrads." },
+  // DRAFT (Claude) — awaiting Stefan's approval; see DRAFTS.md.
+  { year: "2026", title: "Georgia, and lumber", text: "Our family now lives in Fayetteville, Georgia. I work on strategy and operations at TLM, a wood-processing and timber manufacturing company." },
 ];
 ---
-<BaseLayout title="About — Stefan Coburn" ogImage="/og/about.png" active="about">
-  <main class="container">
-    <div class="about-hero">
-      <div>
-        <div class="eyebrow">A life in chapters</div>
-        <div class="page-title"><div><h1>About<em>.</em></h1></div></div>
-        <p class="about-lead">An engineer who went to business school, a strategist who ended up a stay-at-home dad, a corporate guy who became a volunteer firefighter. The through-line is <em>showing up for the things that matter.</em></p>
-      </div>
-    </div>
-
-    <section class="timeline">
-      {timeline.map(entry => (
-        <div class="tl-entry">
+<SheetLayout title="About — Stefan Coburn" ogImage="/og/about.png" active="about" sheetTitle="A life in chapters">
+  <header class="doc-head">
+    <div class="label">A life in chapters</div>
+    <h1 class="display sm">About</h1>
+    <p class="lede">An engineer who went to business school, a strategist who ended up a stay-at-home dad, a corporate guy who became a volunteer firefighter. The through-line is <em>showing up for the things that matter.</em></p>
+  </header>
+  <section class="block solid" aria-label="Timeline">
+    <ol class="tl">
+      {timeline.map((entry) => (
+        <li class:list={['tl-entry', { draft: entry.draft }]}>
           <div class="tl-year">{entry.year}</div>
           <div class="tl-body">
-            <h3>{entry.title}</h3>
+            <h2>{entry.title}</h2>
             <p>{entry.text}</p>
           </div>
-        </div>
+        </li>
       ))}
-    </section>
-  </main>
-</BaseLayout>
+    </ol>
+  </section>
+</SheetLayout>

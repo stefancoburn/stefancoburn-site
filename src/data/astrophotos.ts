@@ -11,11 +11,16 @@ export interface AstroPhoto {
   about: string;         // a short paragraph
   alt: string;           // describes the picture for screen readers
   capture?: string;      // optional: integration time, date, filter
+  ra?: number;           // right ascension in hours (0–24), places it on the sky map
+  dec?: number;          // declination in degrees (−90 to +90)
+  redline?: string;      // optional short handwritten margin note
 }
 
 export const astrophotos: AstroPhoto[] = [
   {
     slug: 'andromeda-galaxy',
+    ra: 0.712,
+    dec: 41.27,
     name: 'Andromeda Galaxy',
     designation: 'M31 · NGC 224',
     type: 'Spiral galaxy',
@@ -27,6 +32,8 @@ export const astrophotos: AstroPhoto[] = [
   },
   {
     slug: 'ngc-891',
+    ra: 2.377,
+    dec: 42.35,
     name: 'Silver Sliver Galaxy',
     designation: 'NGC 891 · Caldwell 23',
     type: 'Edge-on spiral galaxy',
@@ -38,6 +45,9 @@ export const astrophotos: AstroPhoto[] = [
   },
   {
     slug: 'pleiades',
+    ra: 3.783,
+    dec: 24.12,
+    redline: 'the blue haze is dust, not gas!',
     name: 'The Pleiades',
     designation: 'M45 · The Seven Sisters',
     type: 'Open star cluster with reflection nebula',
@@ -49,6 +59,8 @@ export const astrophotos: AstroPhoto[] = [
   },
   {
     slug: 'horsehead-nebula',
+    ra: 5.682,
+    dec: -2.47,
     name: 'Horsehead and Flame Nebulae',
     designation: 'IC 434 · Barnard 33 · NGC 2024',
     type: 'Dark nebula against an emission nebula',
@@ -60,6 +72,8 @@ export const astrophotos: AstroPhoto[] = [
   },
   {
     slug: 'pinwheel-galaxy',
+    ra: 14.053,
+    dec: 54.35,
     name: 'Pinwheel Galaxy',
     designation: 'M101 · NGC 5457',
     type: 'Face-on spiral galaxy',
@@ -71,6 +85,8 @@ export const astrophotos: AstroPhoto[] = [
   },
   {
     slug: 'crab-nebula',
+    ra: 5.575,
+    dec: 22.02,
     name: 'Crab Nebula',
     designation: 'M1 · NGC 1952',
     type: 'Supernova remnant',
@@ -82,6 +98,9 @@ export const astrophotos: AstroPhoto[] = [
   },
   {
     slug: 'triangulum-galaxy',
+    ra: 1.565,
+    dec: 30.66,
+    redline: 'pink knots = new stars forming',
     name: 'Triangulum Galaxy',
     designation: 'M33 · NGC 598',
     type: 'Spiral galaxy',
@@ -93,6 +112,9 @@ export const astrophotos: AstroPhoto[] = [
   },
   {
     slug: 'eastern-veil-nebula',
+    ra: 20.94,
+    dec: 31.72,
+    redline: 'blast wave still moving outward',
     name: 'Eastern Veil Nebula',
     designation: 'NGC 6992 · NGC 6995',
     type: 'Supernova remnant',
@@ -104,6 +126,9 @@ export const astrophotos: AstroPhoto[] = [
   },
   {
     slug: 'heart-nebula',
+    ra: 2.545,
+    dec: 61.45,
+    redline: 'bright patch, lower right = NGC 896. Herschel found that piece first, 1787.',
     name: 'Heart Nebula',
     designation: 'IC 1805 · Sharpless 2-190',
     type: 'Emission nebula',
@@ -115,6 +140,8 @@ export const astrophotos: AstroPhoto[] = [
   },
   {
     slug: 'great-pegasus-cluster',
+    ra: 21.5,
+    dec: 12.17,
     name: 'Great Pegasus Cluster',
     designation: 'M15 · NGC 7078',
     type: 'Globular cluster',
@@ -126,6 +153,8 @@ export const astrophotos: AstroPhoto[] = [
   },
   {
     slug: 'orion-nebula',
+    ra: 5.588,
+    dec: -5.39,
     name: 'Orion Nebula',
     designation: 'M42 · NGC 1976',
     type: 'Emission and reflection nebula',

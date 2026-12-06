@@ -1,94 +1,185 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import SheetLayout from '../layouts/SheetLayout.astro';
 import { getCollection } from 'astro:content';
 import { Picture } from 'astro:assets';
 import Cover from '../components/Cover.astro';
 import profile from '../images/profile.jpg';
 import books from '../data/books.json';
 import { quotes } from '../data/quotes';
+import { astrophotos } from '../data/astrophotos';
+import { projects } from '../data/projects';
+import { withRevisions, shortDate } from '../utils/revisions';
 
 const bookNotes = (await getCollection('book-notes')).sort(
   (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
 );
-const essays = (await getCollection('essays')).sort(
-  (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
-);
+const revisions = withRevisions(await getCollection('essays'));
+const latest = revisions[0];
+const latestDate = latest
+  ? new Date(latest.essay.data.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+  : '';
 
-const totalBooks = books.length;
-const totalNotes = bookNotes.length;
+// Books shown as "currently reading" — tweak by editing the slugs below.
+const currentlyReadingSlugs = ['the-score', 'a-river-runs-through-it', 'a-short-stay-in-hell'];
+const currentlyReading = currentlyReadingSlugs.map((slug) => books.find((b) => b.slug === slug)).filter(Boolean);
 
-// Books shown as "currently reading" on the home page — tweak by editing the slugs below.
-const currentlyReadingSlugs = [
-  'the-score',
-  'a-river-runs-through-it',
-  'a-short-stay-in-hell',
+// Process-flow symbols (44×44, drawn in the page's ink colour).
+const icon = {
+  tank: '<path d="M10 14a12 5 0 0 1 24 0v20a12 5 0 0 1-24 0z"/><path d="M10 14a12 5 0 0 0 24 0"/>',
+  column: '<rect x="15" y="3" width="14" height="38" rx="7"/><path d="M15 13h14M15 20h14M15 27h14M15 34h14"/>',
+  reactor: '<path d="M11 10h22v18a11 9 0 0 1-22 0z"/><path d="M22 4v22M16 26h12"/>',
+  pump: '<circle cx="20" cy="24" r="12"/><path d="M20 12h18v8h-8M12 40h16"/>',
+  motor: '<rect x="4" y="14" width="30" height="16" rx="8"/><path d="M34 18l7-5v18l-7-5"/>',
+  home: '<path d="M6 22L22 8l16 14M11 19v18h22V19M19 37V27h6v10"/>',
+  saw: '<circle cx="22" cy="22" r="13"/><circle cx="22" cy="22" r="3"/><path d="M22 9V5l4 2M35 22h4l-2 4M22 35v4l-4-2M9 22H5l2-4"/>',
+};
+
+// The career as unit operations. `text` may contain a link. `draft: true` marks
+// wording Claude drafted that Stefan has not approved yet (see DRAFTS.md).
+const units = [
+  { tag: 'F-101 · 2007', name: 'BYU', icon: icon.tank, text: 'Feed: chemical engineering, with two years as a missionary in Brazil.' },
+  { tag: 'T-201 · 2013', name: 'ExxonMobil', icon: icon.column, text: 'Crawling through distillation towers. The cold end of the plant.' },
+  { tag: 'R-301 · 2015', name: 'Harvard Business School', icon: icon.reactor, text: 'Learning to decipher a balance sheet.' },
+  { tag: 'P-401 · 2017', name: 'Blue Origin', icon: icon.pump, text: 'Strategy and business development. A major Air Force launch contract.' },
+  { tag: 'R-501 · 2019', name: 'Adranos', icon: icon.motor, text: 'Solid rocket motors. Acquired by Anduril in 2023.' },
+  { tag: 'V-601 · 2024', name: 'Home', icon: icon.home, text: 'Stay-at-home dad, firefighter and EMT, teaching at Purdue.' },
+  { tag: 'M-701 · 2026', name: 'The Lumber Manufactory', icon: icon.saw, text: 'Strategy and operations at <a href="https://tlm.com" target="_blank" rel="noopener">TLM</a>.' },
 ];
-const currentlyReading = currentlyReadingSlugs
-  .map(slug => books.find(b => b.slug === slug))
-  .filter(Boolean);
+
+const streams = [
+  { name: 'Bookshelf', href: '/bookshelf', n: books.length, unit: 'books read' },
+  { name: 'Book notes', href: '/book-notes', n: bookNotes.length, unit: 'notes' },
+  { name: 'Essays', href: '/essays', n: revisions.length, unit: 'written' },
+  { name: 'Projects', href: '/projects', n: projects.length, unit: 'built' },
+  { name: 'Astrophotography', short: 'Astro', href: '/astrophotography', n: astrophotos.length, unit: 'deep-sky objects' },
+  { name: 'Quotes', href: '/quotes', n: quotes.length, unit: 'kept' },
+];
+
+const noteAuthors = ['Teddy Roosevelt', 'Carl Jung', 'Grandpa Perkins', 'Voltaire'];
+const generalNotes = noteAuthors.map((a) => quotes.find((q) => q.author === a)).filter(Boolean);
 ---
-<BaseLayout title="Stefan Coburn" ogImage="/og/home.png" active="home">
-  <main class="container-wide">
-    <div class="hero-editorial">
-      <div>
-        <div class="eyebrow">Indiana · est. 1988</div>
-        <h1 class="hero-name">Stefan<br><em>Coburn.</em></h1>
-        <p class="hero-sub"><strong>Engineer, volunteer firefighter, beginner pianist,</strong> pragmatic optimist. Writing about technology, society, and the good life — one book at a time.</p>
-      </div>
-      <div class="hero-portrait">
-        <Picture src={profile} widths={[260, 320, 486]} sizes="(max-width: 720px) 260px, 320px" formats={['avif']} fallbackFormat="webp" alt="Stefan Coburn" loading="eager" fetchpriority="high" decoding="async" quality="mid" />
-      </div>
+<SheetLayout title="Stefan Coburn" ogImage="/og/home.png" active="home" sheetTitle="Personal website"
+  cells={latest ? [{ k: 'REV', v: `${latest.rev} · ${latestDate}`, accent: true }] : []}>
+
+  <header class="hero">
+    <div class="hero-main">
+      <div class="label">DWG NO. SC-1988-001 &nbsp;/&nbsp; General arrangement</div>
+      <h1 class="display">Stefan<br>Coburn</h1>
+      <div class="dim"><span>Engineer · Volunteer firefighter · Bonsai hobbyist · Pragmatic optimist</span></div>
+      <p class="lede">Writing about technology, society, and the good life — one book at a time.</p>
+      <p class="redline">still learning, still showing up ↗</p>
     </div>
-
-    <div class="hero-stats">
-      <div class="stat"><div class="n">{totalBooks}</div><div class="l">Books <em>read</em></div></div>
-      <div class="stat"><div class="n">{totalNotes}</div><div class="l">Book <em>notes</em></div></div>
-      <div class="stat"><div class="n">{quotes.length}</div><div class="l"><em>Quotes</em> kept</div></div>
-      <div class="stat"><div class="n">{essays.length}</div><div class="l"><em>Essays</em> written</div></div>
-    </div>
-
-    {currentlyReading.length > 0 && (
-      <div style="display:grid;grid-template-columns:140px 1fr;gap:28px;align-items:start;padding:20px 0 32px;border-bottom:1px solid var(--rule);margin-bottom:48px">
-        <div style="font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);padding-top:8px">Currently<br>reading</div>
-        <div style="display:flex;gap:32px;flex-wrap:wrap">
-          {currentlyReading.map(b => (
-            <a href={`/bookshelf#${b.slug}`} style="display:flex;gap:14px;text-decoration:none;color:inherit">
-              <div class="mini-cover" style="width:60px;height:90px;flex-shrink:0;border-radius:2px;overflow:hidden;box-shadow:0 6px 16px -6px rgba(0,0,0,.35);background:var(--bg-panel)">
-                <Cover slug={b.slug} title={b.title} author={b.author} widths={[60, 120]} sizes="60px" />
-              </div>
-              <div style="padding-top:4px">
-                <div style="font-family:var(--display);font-size:15px;font-weight:600;line-height:1.25">{b.title}</div>
-                <div style="font-family:var(--ui);font-size:11.5px;color:var(--muted);margin-top:3px">{b.author}</div>
-              </div>
-            </a>
-          ))}
-        </div>
-      </div>
-    )}
-
-    <div class="home-cols">
-      <div>
-        <div class="col-head">Book Notes <a href="/book-notes">All notes →</a></div>
-        {bookNotes.slice(0, 6).map(note => (
-          <div class="post-row">
-            <a href={`/book-notes/${note.id}`}>{note.data.title}</a>
-            <span class="d">{new Date(note.data.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short' })}</span>
-            {note.data.description && <span class="desc">{note.data.description}</span>}
-          </div>
+    {/* Phones and tablets only: the stream table becomes a compact link list here, between the intro and the title block. Desktop keeps the full table further down. */}
+    <nav class="stream-hero" aria-label="Stream table">
+      <h2 class="label">Stream table · tap to open</h2>
+      <div class="leaders">
+        {streams.map((s) => (
+          <a href={s.href}>
+            <span class="l">{s.short ?? s.name}</span><span class="dots" aria-hidden="true"></span><span class="n">{s.n}</span><span class="ar" aria-hidden="true">→</span>
+          </a>
         ))}
       </div>
-      <div>
-        <div class="col-head">Essays <a href="/essays">All essays →</a></div>
-        {essays.length > 0 ? essays.slice(0, 6).map(essay => (
-          <div class="post-row">
-            <a href={`/essays/${essay.id}`}>{essay.data.title}</a>
-            <span class="d">{new Date(essay.data.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short' })}</span>
-            {essay.data.description && <span class="desc">{essay.data.description}</span>}
-          </div>
-        )) : (
-          <p style="color:var(--muted);font-style:italic;font-family:var(--display);font-size:17px;margin-top:8px">Coming soon.</p>
-        )}
+    </nav>
+    <div class="tb">
+      <div class="tb-detail">
+        <Picture src={profile} widths={[200, 400]} sizes="200px" formats={['avif']} fallbackFormat="webp" alt="Stefan Coburn" loading="eager" fetchpriority="high" decoding="async" quality="mid" />
+        <span class="label">Detail A · Scale 1:1</span>
       </div>
+      <dl>
+        <div><dt>TITLE</dt><dd>Personal website</dd></div>
+        <div><dt>DRAWN</dt><dd>S. Coburn</dd></div>
+        <div><dt>SITE</dt><dd>Fayetteville, Georgia</dd></div>
+        <div><dt>ISSUED</dt><dd>1988</dd></div>
+        {latest && <div><dt>REV</dt><dd class="accent">{latest.rev} · {latestDate}</dd></div>}
+        <div><dt>SHEET</dt><dd>1 of 9</dd></div>
+      </dl>
     </div>
-  </main>
-</BaseLayout>
+  </header>
+
+  <section class="block" aria-labelledby="flow-h">
+    <div class="head-row">
+      <h2 class="h2" id="flow-h">Process flow</h2>
+      <span class="label">A career in unit operations</span>
+    </div>
+    <ol class="flow">
+      {units.map((u) => (
+        <li>
+          <div class="unit">
+            <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={u.icon} />
+            <span class="tag">{u.tag}</span>
+            <h3>{u.draft ? <span class="draft">{u.name}</span> : u.name}</h3>
+            <p set:html={u.text} />
+          </div>
+        </li>
+      ))}
+    </ol>
+    <p class="flow-hint" aria-hidden="true">Swipe to follow the flow →</p>
+    <p><a class="more" href="/about">Full narrative on the About sheet →</a></p>
+  </section>
+
+  <div class="split">
+    <section class="solid" style="flex:1 1 420px" aria-label="Stream table, reading and book notes">
+      <div class="stream-lower">
+        <h2 class="h2" id="stream-h" style="margin-bottom:24px">Stream table</h2>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th scope="col">NO.</th><th scope="col">STREAM</th><th scope="col" class="n">QTY</th><th scope="col">UNIT</th></tr></thead>
+          <tbody>
+            {streams.map((s, i) => (
+              <tr><td>{i + 1}</td><td><a href={s.href}>{s.name}</a></td><td class="n">{s.n}</td><td>{s.unit}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      </div>
+
+      {currentlyReading.length > 0 && (
+        <>
+          <h3 class="sub">In process · currently reading</h3>
+          <div class="reading">
+            {currentlyReading.map((b) => (
+              <a href={`/bookshelf#${b.slug}`} title={`${b.title} — ${b.author}`}>
+                <Cover slug={b.slug} title={b.title} author={b.author} widths={[84, 168]} sizes="84px" />
+              </a>
+            ))}
+          </div>
+        </>
+      )}
+
+      <h3 class="sub">Field notes · latest book notes</h3>
+      <div class="rows">
+        {bookNotes.slice(0, 4).map((n) => (
+          <a href={`/book-notes/${n.id}`}>
+            <span class="d">{shortDate(n.data.date)}</span>
+            <span><span class="t">{n.data.title}</span>{n.data.description && <span class="s">{n.data.description}</span>}</span>
+          </a>
+        ))}
+      </div>
+      <p><a class="more" href="/book-notes">All {bookNotes.length} book notes →</a></p>
+    </section>
+
+    <section class="solid" style="flex:1.4 1 480px" aria-labelledby="rev-h">
+      <h2 class="h2" id="rev-h" style="margin-bottom:24px">Revision history</h2>
+      <div class="rows">
+        {revisions.slice(0, 6).map(({ essay, rev }) => (
+          <a href={`/essays/${essay.id}`}>
+            <span class="rev">{rev}</span>
+            <span class="d">{shortDate(essay.data.date)}</span>
+            <span><span class="t">{essay.data.title}</span>{essay.data.description && <span class="s">{essay.data.description}</span>}</span>
+          </a>
+        ))}
+      </div>
+      <p><a class="more" href="/essays">All {revisions.length} essays →</a></p>
+    </section>
+  </div>
+
+  <section class="block gen-notes" aria-labelledby="notes-h">
+    <h2 class="h2" id="notes-h">General<br>notes</h2>
+    <ol>
+      {generalNotes.map((q) => (
+        <li>“{q.text}” <cite>— {q.author}</cite></li>
+      ))}
+    </ol>
+    <p class="redline" style="flex:0 1 300px"><a href="/quotes" style="text-decoration:none">{quotes.length - generalNotes.length} more on the Quotes sheet — worth the walk.</a></p>
+  </section>
+</SheetLayout>

@@ -1,9 +1,10 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import SheetLayout from '../../layouts/SheetLayout.astro';
 import { getCollection, render } from 'astro:content';
 import Subscribe from '../../components/Subscribe.astro';
 import Cover from '../../components/Cover.astro';
 import books from '../../data/books.json';
+import { shortDate } from '../../utils/revisions';
 
 export async function getStaticPaths() {
   const bookNotes = (await getCollection('book-notes')).sort(
@@ -24,40 +25,59 @@ function stars(r: number | null): string {
   const frac = r - full;
   return '★'.repeat(full) + (frac >= 0.75 ? '★' : frac >= 0.25 ? '½' : '');
 }
-const { Content, remarkPluginFrontmatter } = await render(note);
-const dateStr = new Date(note.data.date).toLocaleDateString('en-US', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
+const { Content } = await render(note);
+const dateStr = new Date(note.data.date).toLocaleDateString('en-GB', {
+  day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
 });
-const body = note.body || '';
-const words = body.split(/\s+/).length;
+const words = (note.body || '').split(/\s+/).filter(Boolean).length;
 const readingTime = Math.max(1, Math.ceil(words / 250));
 ---
-
-<BaseLayout title={`${note.data.title} - Stefan Coburn`} description={note.data.description} ogImage={`/og/book-notes/${note.id}.png`} active="book-notes">
-  <main class="container">
-    <article class="prose">
-      <h1>{note.data.title}</h1>
-      <p class="meta">{dateStr} &middot; {readingTime} min read</p>
+<SheetLayout title={`${note.data.title} - Stefan Coburn`} description={note.data.description} ogImage={`/og/book-notes/${note.id}.png`} active="book-notes"
+  sheetTitle={note.data.title} cells={[{ k: 'ISSUED', v: dateStr }]}>
+  <article>
+    <header class="doc-head">
+      <div class="label">Book notes</div>
+      <h1 class="display sm">{note.data.title}</h1>
+      {note.data.description && <p class="lede">{note.data.description}</p>}
+      <div class="dim"><span>{dateStr} · {words.toLocaleString('en-US')} words · {readingTime} min</span></div>
       {book && (
         <a class="note-book" href={`/bookshelf#${book.slug}`}>
-          <span class="note-book-cover"><Cover slug={book.slug} title={book.title} author={book.author} widths={[64, 128]} sizes="64px" loading="eager" /></span>
+          <span class="note-book-cover"><Cover slug={book.slug} title={book.title} author={book.author} widths={[72, 144]} sizes="72px" loading="eager" /></span>
           <span class="note-book-info">
+            <span class="label">The book</span>
             <span class="note-book-title">{book.title}</span>
             <span class="note-book-author">{book.author}</span>
-            {book.rating != null && <span class="note-book-rating">{stars(book.rating)} <span class="n">{book.rating.toFixed(1)}</span></span>}
-            <span class="note-book-link">See it on the bookshelf &rarr;</span>
+            {book.rating != null && <span class="note-book-rating"><span class="accent">{stars(book.rating)}</span> {book.rating.toFixed(1)}</span>}
+            <span class="note-book-link">See it on the bookshelf →</span>
           </span>
         </a>
       )}
-      <Content />
-      <Subscribe kind="note" />
-      <nav class="post-nav" aria-label="More book notes">
-        {older ? <a class="post-nav-link prev" href={`/book-notes/${older.id}`}><span class="k">&larr; Older</span><span class="t">{older.data.title}</span></a> : <span></span>}
-        {newer ? <a class="post-nav-link next" href={`/book-notes/${newer.id}`}><span class="k">Newer &rarr;</span><span class="t">{newer.data.title}</span></a> : <span></span>}
-      </nav>
-      <p class="back-link"><a href="/book-notes">&larr; All Book Notes</a></p>
-    </article>
-  </main>
-</BaseLayout>
+    </header>
+
+    <div class="doc">
+      <div class="doc-body">
+        <div class="prose">
+          <Content />
+        </div>
+      </div>
+      <aside class="doc-side">
+        <section class="box">
+          <h2>Sheet data</h2>
+          <dl>
+            <div><dt>ISSUED</dt><dd>{dateStr}</dd></div>
+            <div><dt>LENGTH</dt><dd>{words.toLocaleString('en-US')} words</dd></div>
+            <div><dt>READING TIME</dt><dd>{readingTime} min</dd></div>
+            {book?.rating != null && <div><dt>RATING</dt><dd class="accent">{stars(book.rating)}</dd></div>}
+          </dl>
+        </section>
+        <Subscribe kind="note" />
+        <p><a class="more" href="/book-notes">← All book notes</a></p>
+      </aside>
+    </div>
+  </article>
+
+  <nav class="post-nav" aria-label="More book notes">
+    {older ? <a href={`/book-notes/${older.id}`}><span class="label">← Older · {shortDate(older.data.date)}</span><span class="t">{older.data.title}</span></a> : <span></span>}
+    {newer ? <a href={`/book-notes/${newer.id}`}><span class="label">Newer · {shortDate(newer.data.date)} →</span><span class="t">{newer.data.title}</span></a> : <span></span>}
+  </nav>
+</SheetLayout>

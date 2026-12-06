@@ -1,43 +1,22 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import SheetLayout from '../layouts/SheetLayout.astro';
 ---
-
-<BaseLayout title="Page Not Found - Stefan Coburn">
-  <div class="not-found">
-    <h1>404</h1>
-    <p>This page doesn't exist — but there's plenty that does.</p>
-    <div class="not-found-links">
-      <a href="/">Go Home</a>
-      <a href="/book-notes">Book Notes</a>
-      <a href="/essays">Essays</a>
-      <a href="/quotes">Quotes</a>
+<SheetLayout title="Page Not Found - Stefan Coburn" active="none" sheetTitle="Sheet not found">
+  <header class="doc-head">
+    <div class="label">Error &nbsp;/&nbsp; Sheet not in this drawing set</div>
+    <h1 class="display">404</h1>
+    <p class="lede">This page doesn't exist — but there's plenty that does.</p>
+    <p class="redline">check the sheet index ↓</p>
+  </header>
+  <nav class="block solid stream-404" aria-label="Where to go instead">
+    <div class="leaders">
+      <a href="/"><span class="l">Home</span><span class="dots" aria-hidden="true"></span><span class="ar" aria-hidden="true">→</span></a>
+      <a href="/bookshelf"><span class="l">Bookshelf</span><span class="dots" aria-hidden="true"></span><span class="ar" aria-hidden="true">→</span></a>
+      <a href="/book-notes"><span class="l">Book Notes</span><span class="dots" aria-hidden="true"></span><span class="ar" aria-hidden="true">→</span></a>
+      <a href="/essays"><span class="l">Essays</span><span class="dots" aria-hidden="true"></span><span class="ar" aria-hidden="true">→</span></a>
+      <a href="/projects"><span class="l">Projects</span><span class="dots" aria-hidden="true"></span><span class="ar" aria-hidden="true">→</span></a>
+      <a href="/astrophotography"><span class="l">Astrophotography</span><span class="dots" aria-hidden="true"></span><span class="ar" aria-hidden="true">→</span></a>
+      <a href="/quotes"><span class="l">Quotes</span><span class="dots" aria-hidden="true"></span><span class="ar" aria-hidden="true">→</span></a>
     </div>
-  </div>
-</BaseLayout>
-
-<style>
-  .not-found {
-    text-align: center;
-    padding: 4rem 0;
-  }
-  .not-found h1 {
-    font-size: 5rem;
-    color: var(--color-accent);
-    margin-bottom: 0.5rem;
-  }
-  .not-found p {
-    color: var(--color-text-muted);
-    font-size: 1.1rem;
-    margin-bottom: 2rem;
-  }
-  .not-found-links {
-    display: flex;
-    gap: 1.5rem;
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-  .not-found-links a {
-    font-family: var(--font-heading);
-    font-size: 0.95rem;
-  }
-</style>
+  </nav>
+</SheetLayout>
