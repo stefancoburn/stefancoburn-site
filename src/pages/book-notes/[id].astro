@@ -5,6 +5,7 @@ import Subscribe from '../../components/Subscribe.astro';
 import Cover from '../../components/Cover.astro';
 import books from '../../data/books.json';
 import { shortDate } from '../../utils/revisions';
+import { posting } from '../../utils/schema';
 
 export async function getStaticPaths() {
   const bookNotes = (await getCollection('book-notes')).sort(
@@ -31,8 +32,10 @@ const dateStr = new Date(note.data.date).toLocaleDateString('en-GB', {
 });
 const words = (note.body || '').split(/\s+/).filter(Boolean).length;
 const readingTime = Math.max(1, Math.ceil(words / 250));
+const jsonLd = posting({ path: `/book-notes/${note.id}/`, title: note.data.title, description: note.data.description, date: note.data.date, image: `/og/book-notes/${note.id}.png`, words, section: 'Book notes',
+  about: book ? { '@type': 'Book', name: book.title, author: { '@type': 'Person', name: book.author } } : undefined });
 ---
-<SheetLayout title={`${note.data.title} - Stefan Coburn`} description={note.data.description} ogImage={`/og/book-notes/${note.id}.png`} active="book-notes"
+<SheetLayout title={`${note.data.title} - Stefan Coburn`} description={note.data.description} ogImage={`/og/book-notes/${note.id}.png`} active="book-notes" jsonLd={jsonLd} published={note.data.date} markdown={`/book-notes/${note.id}.md`}
   sheetTitle={note.data.title} cells={[{ k: 'ISSUED', v: dateStr }]}>
   <article>
     <header class="doc-head">

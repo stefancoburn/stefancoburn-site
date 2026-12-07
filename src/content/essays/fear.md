@@ -40,7 +40,7 @@ We got to the edge of the airplane, my feet inches from the sky below, as my ins
     <button type="button" class="pc-arrow pc-prev" aria-label="Previous photo">&#8249;</button>
     <button type="button" class="pc-arrow pc-next" aria-label="Next photo">&#8250;</button>
   </div>
-  <div class="pc-dots" role="tablist" aria-label="Choose photo">
+  <div class="pc-dots" role="group" aria-label="Choose photo">
     <button type="button" class="pc-dot" aria-label="Photo 1 of 4"></button>
     <button type="button" class="pc-dot" aria-label="Photo 2 of 4"></button>
     <button type="button" class="pc-dot" aria-label="Photo 3 of 4"></button>
@@ -114,4 +114,19 @@ To my sons: do not let your fears confine the trajectory of your lives. Do not t
   &mdash; Bear Grylls OBE (@BearGrylls)
   <a href="https://x.com/BearGrylls/status/2076388889208447455">July 12, 2026</a>
 </blockquote>
-<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+<script>
+  // Load the X/Twitter embed only when the quote is about to scroll into view.
+  (function () {
+    var q = document.querySelector('.twitter-tweet'), done = false;
+    if (!q) return;
+    function load() {
+      if (done) return; done = true;
+      var s = document.createElement('script');
+      s.async = true; s.charset = 'utf-8'; s.src = 'https://platform.twitter.com/widgets.js';
+      document.body.appendChild(s);
+    }
+    if (!('IntersectionObserver' in window)) return load();
+    var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); load(); } }, { rootMargin: '600px' });
+    io.observe(q);
+  })();
+</script>

@@ -3,6 +3,7 @@ import SheetLayout from '../layouts/SheetLayout.astro';
 import { getCollection } from 'astro:content';
 import { Picture } from 'astro:assets';
 import Cover from '../components/Cover.astro';
+import { website, person } from '../utils/schema';
 import profile from '../images/profile.jpg';
 import books from '../data/books.json';
 import { quotes } from '../data/quotes';
@@ -58,7 +59,8 @@ const streams = [
 const noteAuthors = ['Teddy Roosevelt', 'Carl Jung', 'Grandpa Perkins', 'Voltaire'];
 const generalNotes = noteAuthors.map((a) => quotes.find((q) => q.author === a)).filter(Boolean);
 ---
-<SheetLayout title="Stefan Coburn" ogImage="/og/home.png" active="home" sheetTitle="Personal website"
+<SheetLayout title="Stefan Coburn: essays, book notes and projects" ogImage="/og/home.png" active="home" sheetTitle="Personal website"
+  jsonLd={[website, { '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: person }]}
   cells={latest ? [{ k: 'REV', v: `${latest.rev} · ${latestDate}`, accent: true }] : []}>
 
   <header class="hero">

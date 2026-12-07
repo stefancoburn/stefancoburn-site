@@ -1,0 +1,8 @@
+# stefancoburn.com: everything here is public and may be crawled and indexed,
+# by search engines and by AI assistants alike.
+User-agent: *
+Allow: /
+
+Sitemap: https://stefancoburn.com/sitemap-index.xml
+
+# A plain-text guide to the site for language models: https://stefancoburn.com/llms.txt

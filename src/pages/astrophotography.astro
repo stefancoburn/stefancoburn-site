@@ -86,7 +86,7 @@ const horizonY = (horizonTop / 100) * 1200;
     <article class="lead" id={`view-${lead.no}`}>
       <figure>
         <a href={lead.full} target="_blank" rel="noopener" data-astro-prefetch="false" aria-label={`Open ${lead.name} at full size`}>
-          <Picture src={lead.src} widths={[480, 720, 1080, 1600]} sizes="(max-width:940px) 100vw, 760px" formats={['avif']} fallbackFormat="webp" alt={lead.alt} loading="eager" decoding="async" quality="high" />
+          <Picture src={lead.src} widths={[480, 640, 800, 1080, 1600]} sizes="(max-width:940px) calc(100vw - 48px), 760px" formats={['avif']} fallbackFormat="webp" alt={lead.alt} loading="eager" fetchpriority="high" decoding="async" quality={62} />
         </a>
         {lead.distance && <figcaption class="dim"><span>{lead.distance}</span></figcaption>}
       </figure>
@@ -111,7 +111,7 @@ const horizonY = (horizonTop / 100) * 1200;
       {recent.map((p) => (
         <article id={`view-${p.no}`}>
           <a class="frame" href={p.full} target="_blank" rel="noopener" data-astro-prefetch="false" aria-label={`Open ${p.name} at full size`}>
-            <Picture src={p.src} widths={[400, 640, 960]} sizes="(max-width:640px) 100vw, 420px" formats={['avif']} fallbackFormat="webp" alt={p.alt} loading="lazy" decoding="async" quality="high" />
+            <Picture src={p.src} widths={[400, 640, 840]} sizes="(max-width:640px) calc(100vw - 48px), 420px" formats={['avif']} fallbackFormat="webp" alt={p.alt} loading="lazy" decoding="async" quality={62} />
           </a>
           <div class="view-tag"><span class:list={['chip', p.kind]}>{p.no}</span>View {p.no}{p.designation && ` · ${p.designation.split(' · ')[0]}`}</div>
           <h2 class="card-name">{p.name}</h2>
@@ -184,7 +184,7 @@ const horizonY = (horizonTop / 100) * 1200;
         {others.map((p) => (
           <article id={`view-${p.no}`}>
             <a class="frame" href={p.full} target="_blank" rel="noopener" data-astro-prefetch="false" aria-label={`Open ${p.name} at full size`}>
-              <Picture src={p.src} widths={[300, 600]} sizes="280px" formats={['avif']} fallbackFormat="webp" alt={p.alt} loading="lazy" decoding="async" quality="high" />
+              <Picture src={p.src} widths={[300, 600]} sizes="280px" formats={['avif']} fallbackFormat="webp" alt={p.alt} loading="lazy" decoding="async" quality={62} />
             </a>
             <div class="view-tag"><span class:list={['chip', p.kind]}>{p.no}</span><h3 class="strip-name">{p.name}</h3></div>
             <p class="mono-facts">{p.designation}<br>{p.type}<br>{p.distance}<br>{p.captured}</p>

@@ -182,7 +182,7 @@ h1,h2,h3,p,ol,ul,dl,dd,figure,blockquote{margin:0}
 .pill.active{background:var(--ink);color:var(--paper)}
 .shelf-search{flex:1 1 200px;max-width:380px;font:inherit;min-height:44px;padding:0 10px;border:1px solid var(--ink);background:var(--panel);color:var(--ink)}
 .shelf-count{font:400 12px var(--mono)}
-.tier-section{padding:var(--pad);border-bottom:2px solid var(--ink)}
+.tier-section{padding:var(--pad);border-bottom:2px solid var(--ink);content-visibility:auto;contain-intrinsic-size:auto 900px}
 .tier-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:24px}
 .tier-stars{color:var(--accent);letter-spacing:.1em}
 .tier-name{font-family:var(--display);font-weight:700;font-size:40px;line-height:1;text-transform:uppercase}
@@ -238,8 +238,9 @@ a.book[href]:hover .t{text-decoration:underline}
 .prose .pc-slide figcaption{color:var(--ink);font:400 13px/1.5 var(--mono);font-style:normal;margin-top:auto;border-top:1px solid var(--ink)}
 .prose .pc-arrow{border-radius:0;border:2px solid var(--ink);background:var(--paper);color:var(--accent);width:44px;height:44px}
 .prose .pc-arrow:hover{background:var(--panel)}
-.prose .pc-dot{border-radius:0;background:var(--ink);width:12px;height:12px}
-.prose .pc-dot.active{background:var(--accent)}
+.prose .pc-dots{gap:0}
+.prose .pc-dot{border-radius:0;background:var(--ink);background-clip:content-box;width:24px;height:24px;padding:6px;opacity:.5}
+.prose .pc-dot.active{background:var(--accent);background-clip:content-box;opacity:1}
 
 .flow-hint{display:none;font:400 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-top:4px}
 /* compact stream table (phones and tablets): dotted leaders, link-styled */

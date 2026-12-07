@@ -3,6 +3,7 @@ import SheetLayout from '../../layouts/SheetLayout.astro';
 import { getCollection, render } from 'astro:content';
 import Subscribe from '../../components/Subscribe.astro';
 import { withRevisions, shortDate } from '../../utils/revisions';
+import { posting } from '../../utils/schema';
 
 export async function getStaticPaths() {
   // Newest first, each with its revision letter (oldest essay = REV A).
@@ -20,8 +21,9 @@ const dateStr = new Date(essay.data.date).toLocaleDateString('en-GB', {
 });
 const words = (essay.body || '').split(/\s+/).filter(Boolean).length;
 const readingTime = Math.max(1, Math.ceil(words / 250));
+const jsonLd = posting({ path: `/essays/${essay.id}/`, title: essay.data.title, description: essay.data.description, date: essay.data.date, image: `/og/essays/${essay.id}.png`, words, section: 'Essays' });
 ---
-<SheetLayout title={`${essay.data.title} - Stefan Coburn`} description={essay.data.description} ogImage={`/og/essays/${essay.id}.png`} active="essays"
+<SheetLayout title={`${essay.data.title} - Stefan Coburn`} description={essay.data.description} ogImage={`/og/essays/${essay.id}.png`} active="essays" jsonLd={jsonLd} published={essay.data.date} markdown={`/essays/${essay.id}.md`}
   sheetTitle={essay.data.title} cells={[{ k: 'REV', v: `${rev} · ${dateStr}`, accent: true }]}>
   <article>
     <header class="doc-head">

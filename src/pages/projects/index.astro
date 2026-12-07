@@ -39,12 +39,13 @@ const newestFirst = [...projects].reverse();
               {img ? (
                 <Picture
                   src={img}
-                  widths={[480, 720, 1080]}
-                  sizes="(max-width:760px) 100vw, 540px"
+                  widths={[400, 560, 800]}
+                  sizes="(max-width:760px) calc(100vw - 56px), 400px"
                   formats={['avif']}
                   fallbackFormat="webp"
                   alt={`Screenshot of ${p.title}`}
                   loading={i < 2 ? 'eager' : 'lazy'}
+                  fetchpriority={i === 0 ? 'high' : undefined}
                   decoding="async"
                   quality="mid"
                 />

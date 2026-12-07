@@ -85,3 +85,12 @@ Vercel auto-deploys on push to main. Stefan is a git novice — always give exac
 - Astrophotography: entries in `astrophotos.ts` also take `ra` (hours) and `dec` (degrees) for the Key plan sky-map marker, and an optional `redline` handwritten note. Always fill `ra`/`dec` when adding a photo. The newest four show large; older ones move into the "Other views" carousel automatically. On-page widths changed, so check `DISPLAY_W` in the watermark script before marking new photos.
 - Phone layout matters to Stefan: check every change at 390px wide.
 - Open items: paper/blueprint toggle for any page; speed pass; OG share images still in the old look; Now page needs a full content rewrite by Stefan.
+
+## Speed, search and LLM pass (Dec 2026)
+
+- Fonts in `src/fonts` (Barlow, Barlow Condensed, IBM Plex Mono) are subset to Latin + the punctuation the site uses, with hinting stripped (about 8-15 KB each). If a new character shows up in a fallback font, re-subset from the fontsource originals. Caveat is left whole on purpose (its contextual alternates give the handwriting its variety).
+- Astrophotos display at AVIF quality 62 (the click-through full-size version stays high quality). The lead photo is `fetchpriority="high"`. Keep `sizes` attributes honest when layouts change: Lighthouse flags oversized images.
+- Third-party embeds (the X/Twitter quote in `fear.md`) load only when scrolled near. Do the same for any future embed.
+- Accent colour is `#c2410c`, Stefan's choice. A darker `#b83d0b` was tried for contrast (4.5:1) and he reverted it, so Lighthouse flags small orange text for contrast; that is accepted, don't change the hue.
+- Search/LLM files, all generated at build: `public/robots.txt`; `/llms.txt` and `/llms-full.txt` (`src/utils/llms.ts`); a Markdown copy of every essay and book note at `/essays/<id>.md` and `/book-notes/<id>.md`; schema.org JSON-LD via `src/utils/schema.ts` (WebSite + ProfilePage on home, BlogPosting on posts). New posts are picked up automatically.
+- Baseline after this pass (Lighthouse, phone): performance 98-100 on every page, SEO 100, accessibility 95-100 (the orange accent costs a few points by choice). Re-run Lighthouse after any layout change.
