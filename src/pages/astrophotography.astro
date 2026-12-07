@@ -9,8 +9,7 @@ import { astrophotos } from '../data/astrophotos';
 const files = import.meta.glob<{ default: ImageMetadata }>('../images/astro/*.jpg', { eager: true });
 
 // astrophotos.ts lists objects in capture order (oldest first). Each keeps that
-// position as its "view number". The page shows the newest first: one lead
-// image, three recent ones, then everything older in a sideways carousel.
+// position as its "view number".
 function kindOf(type: string) {
   const t = type.toLowerCase();
   if (t.includes('galaxy')) return 'galaxy';
@@ -28,10 +27,14 @@ const all = await Promise.all(
       return { ...p, src, full: full.src, kind: kindOf(p.type), captured: (p.capture ?? '').replace(/^Captured\s+/i, '') };
     })
 );
-const newestFirst = [...all].reverse();
-const lead = newestFirst[0];
-const recent = newestFirst.slice(1, 4);
-const others = newestFirst.slice(4);
+// The four marquee photos at the top are fixed (Stefan's first four targets),
+// in this order; the first is the large lead image. Everything else goes in the
+// "Other views" carousel, newest first, so new photos land at its front.
+const FEATURED = ['andromeda-galaxy', 'ngc-891', 'pleiades', 'horsehead-nebula'];
+const featured = FEATURED.map((slug) => all.find((p) => p.slug === slug)).filter((p) => !!p);
+const lead = featured[0];
+const recent = featured.slice(1);
+const others = [...all].reverse().filter((p) => !FEATURED.includes(p.slug));
 
 // Sky map ("key plan"): the whole sky laid flat. Right ascension runs right to
 // left (0h at the right edge), declination bottom to top. Markers that would
@@ -91,7 +94,7 @@ const horizonY = (horizonTop / 100) * 1200;
         {lead.distance && <figcaption class="dim"><span>{lead.distance}</span></figcaption>}
       </figure>
       <div class="lead-text">
-        <div class="view-tag"><span class:list={['chip', lead.kind]}>{lead.no}</span>View {lead.no} · Latest</div>
+        <div class="view-tag"><span class:list={['chip', lead.kind]}>{lead.no}</span>View {lead.no}{lead.designation && ` · ${lead.designation.split(' · ')[0]}`}</div>
         <h2 class="h2 lead-name">{lead.name}</h2>
         <p>{lead.about}</p>
         <dl class="facts">

@@ -82,7 +82,7 @@ Vercel auto-deploys on push to main. Stefan is a git novice — always give exac
 - Fonts: Barlow 400/500/400i, Barlow Condensed 700, IBM Plex Mono 400/500, Caveat 600 (handwritten orange "redline" notes), self-hosted in `src/fonts`, declared in `src/styles/fonts-drawing.css`. The Lato TTFs stay: the OG image generator reads them.
 - `SheetLayout` props: `title, description, ogImage, active, sheetTitle, cells` (extra title-block cells), `scheme` (`paper` default, `blueprint` = dark; only Astrophotography uses blueprint so far).
 - Essays are numbered as revisions (oldest = REV A) via `src/utils/revisions.ts`.
-- Astrophotography: entries in `astrophotos.ts` also take `ra` (hours) and `dec` (degrees) for the Key plan sky-map marker, and an optional `redline` handwritten note. Always fill `ra`/`dec` when adding a photo. The newest four show large; older ones move into the "Other views" carousel automatically. On-page widths changed, so check `DISPLAY_W` in the watermark script before marking new photos.
+- Astrophotography: entries in `astrophotos.ts` also take `ra` (hours) and `dec` (degrees) for the Key plan sky-map marker, and an optional `redline` handwritten note. Always fill `ra`/`dec` when adding a photo. The four large photos at the top are fixed (`FEATURED` in `astrophotography.astro`: Andromeda, NGC 891, Pleiades, Horsehead); every other photo, including new ones, goes into the "Other views" carousel, newest first. On-page widths changed, so check `DISPLAY_W` in the watermark script before marking new photos.
 - Phone layout matters to Stefan: check every change at 390px wide.
 - Open items: paper/blueprint toggle for any page; speed pass; OG share images still in the old look; Now page needs a full content rewrite by Stefan.
 
